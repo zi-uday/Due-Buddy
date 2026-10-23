@@ -14,3 +14,29 @@ body[data-mode="dark"]{color-scheme:dark;--bg:#111815;--surface:#19221e;--surfac
 @media print{body{background:#fff!important;color:#111!important}.sidebar,.top-actions,.welcome,.quick-panel,.stats-grid,.section-heading .list-tools,footer,.task-actions,.task-check{display:none!important}.app-shell{display:block}.main{max-width:none;padding:0}.topbar{margin-bottom:10px}.topbar h1{font-size:22px}.task-list{gap:5px}.task-card{background:#fff!important;color:#111!important;border:1px solid #ddd!important;box-shadow:none!important;break-inside:avoid;transform:none!important}.task-meta,.task-desc{color:#444!important}.category-chip,.repeat-chip,.reminder-chip,.priority-mark{border:1px solid #ddd!important;background:#fff!important;color:#333!important}body[data-mode="dark"]{--surface:#fff;--ink:#111;--line:#ddd;--muted:#444}}
 
 .backup-settings>div:first-child h3{margin-bottom:4px}.backup-settings>div:first-child p{font-size:10px;color:var(--muted);margin:0 0 12px;line-height:1.6}.backup-actions{display:flex;gap:8px;flex-wrap:wrap}.import-picker{cursor:pointer}.import-picker input{display:none}
+
+.site-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 24px 0;
+  color: #89938f;
+  font-size: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.site-footer .creator {
+  text-align: center;
+  font-weight: 600;
+  color: var(--green);
+  flex: 1;
+}
+
+@media (max-width: 600px) {
+  .site-footer {
+    flex-direction: column;
+    text-align: center;
+  }
+}
