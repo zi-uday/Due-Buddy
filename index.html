@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Due Manager — Focus</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">D</div><div><strong>Due Manager</strong><small>Plan with clarity</small></div></div>
+    <button class="nav active" data-view="upcoming">▦ <span>Upcoming</span><b id="upcomingCount">0</b></button>
+    <button class="nav" data-view="today">◷ <span>Today</span><b id="todayCount">0</b></button>
+    <button class="nav" data-view="overdue">⚑ <span>Overdue</span><b id="overdueCount">0</b></button>
+    <button class="nav" data-view="archive">✓ <span>Archive</span><b id="archiveCount">0</b></button>
+    <div class="sidebar-bottom"><div class="mini-card"><span class="mini-icon">✦</span><strong>Small steps add up.</strong><p>Keep your deadlines visible and your mind clear.</p></div><button id="exportBtn" class="text-button">↓ Export backup</button><label class="text-button import-label">↑ Import backup<input type="file" id="importFile" accept=".json" hidden></label></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div><p class="eyebrow" id="todayLabel">YOUR SPACE</p><h1 id="viewTitle">Upcoming</h1></div><div class="top-actions"><label class="search">⌕ <input id="searchInput" placeholder="Search tasks..." autocomplete="off"></label><button class="avatar" title="Local profile">U</button></div></header>
+    <section class="welcome" id="welcome"><div><span class="welcome-tag">YOUR DAY, ORGANIZED</span><h2>Make room for what matters.</h2><p>Add a deadline, give it a name, and let Due Manager keep the timeline in order.</p></div><div class="welcome-art"><span>✦</span><i></i><b></b></div></section>
+    <section class="quick-add"><div class="quick-icon">＋</div><form id="quickForm"><input id="quickTitle" placeholder="What do you need to get done?" maxlength="140" required><input id="quickDue" type="datetime-local" required aria-label="Due date and time"><button type="submit" class="primary">Add task <span>↗</span></button></form></section>
+    <div class="section-heading"><div><h3 id="listHeading">Your timeline</h3><p id="listSub">Tasks are automatically sorted by due date.</p></div><button id="printBtn" class="outline">Print / PDF ↗</button></div>
+    <div id="taskList" class="task-list"></div>
+    <div id="emptyState" class="empty-state" hidden><div class="empty-icon">✓</div><h3>All clear for now</h3><p>Add a task above and it will appear here, sorted by its deadline.</p></div>
+    <footer>Saved on this device · No account required</footer>
+  </main>
+</div>
+<dialog id="editDialog"><form id="editForm" method="dialog"><div class="dialog-head"><div><p class="eyebrow">TASK DETAILS</p><h2>Edit task</h2></div><button type="button" class="icon-button" id="closeDialog">✕</button></div><input type="hidden" id="editId"><label>Task title<input id="editTitle" required maxlength="140"></label><label>Due date & time<input id="editDue" type="datetime-local" required></label><label>Description<textarea id="editDescription" rows="5" placeholder="Add notes, links, or details..."></textarea></label><div class="due-preview" id="duePreview">Choose a due date to preview the remaining time.</div><div class="dialog-actions"><button type="button" class="outline" id="cancelEdit">Cancel</button><button type="submit" class="primary">Save changes</button></div></form></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body></html>
