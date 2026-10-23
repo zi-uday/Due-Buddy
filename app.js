@@ -2,6 +2,9 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const TASK_STORE = 'dueManagerProfessional.v1'; // Preserve prior Due Manager data where possible.
+  const TASK_STORE_BACKUP = 'dueBuddy.tasks.backup.v1';
+  const TASK_DB_NAME = 'DueBuddyPersistence';
+  const TASK_DB_STORE = 'tasks';
   const PROFILE_STORE = 'daymark.profile.v1';
   const APPEARANCE_STORE = 'daymark.appearance.v1';
   const PRIORITY_ORDER = { urgent: 0, high: 1, normal: 2, low: 3 };
@@ -23,7 +26,11 @@
   }
   function loadTasks() {
     try {
-      const saved = JSON.parse(localStorage.getItem(TASK_STORE));
+      let saved = JSON.parse(localStorage.getItem(TASK_STORE));
+      if (!Array.isArray(saved) || saved.length === 0) {
+        const backup = JSON.parse(localStorage.getItem(TASK_STORE_BACKUP));
+        if (Array.isArray(backup) && (!Array.isArray(saved) || backup.length > saved.length)) saved = backup;
+      }
       if (!Array.isArray(saved)) return [];
       return saved.filter(t => t && t.title && t.due && !Number.isNaN(new Date(t.due).getTime())).map(t => ({
         id: String(t.id || uid()), title: String(t.title), due: new Date(t.due).toISOString(),
@@ -40,11 +47,60 @@
     try { if (crypto && typeof crypto.randomUUID === 'function') return crypto.randomUUID(); } catch {}
     return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
   }
+  function openTaskDB() {
+    return new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)) return reject(new Error('IndexedDB unavailable'));
+      const request = indexedDB.open(TASK_DB_NAME, 1);
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains(TASK_DB_STORE)) db.createObjectStore(TASK_DB_STORE);
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error('Could not open task storage'));
+    });
+  }
+  async function writeTaskDB(savedTasks) {
+    const db = await openTaskDB();
+    try {
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(TASK_DB_STORE, 'readwrite');
+        tx.objectStore(TASK_DB_STORE).put(savedTasks, 'all');
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error || new Error('Could not save tasks'));
+        tx.onabort = () => reject(tx.error || new Error('Task save aborted'));
+      });
+    } finally { db.close(); }
+  }
+  async function readTaskDB() {
+    const db = await openTaskDB();
+    try {
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(TASK_DB_STORE, 'readonly');
+        const request = tx.objectStore(TASK_DB_STORE).get('all');
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error || new Error('Could not read saved tasks'));
+      });
+    } finally { db.close(); }
+  }
+  function persistTasks() {
+    const snapshot = JSON.stringify(tasks);
+    // Keep the localStorage copies for compatibility, and IndexedDB as a second durable store.
+    try { localStorage.setItem(TASK_STORE, snapshot); } catch {}
+    try { localStorage.setItem(TASK_STORE_BACKUP, snapshot); } catch {}
+    writeTaskDB(tasks).catch(() => {});
+  }
   function saveTasks() {
-    try { localStorage.setItem(TASK_STORE, JSON.stringify(tasks)); render();    
- 
-}
-    catch { notify('Could not save. Export a backup and free some browser storage.', 'error'); }
+    persistTasks();
+    render();
+  }
+  async function restoreTasksFromDB() {
+    try {
+      const stored = await readTaskDB();
+      if (!Array.isArray(stored) || !stored.length || tasks.length) return;
+      tasks = stored.filter(t => t && t.title && t.due && !Number.isNaN(new Date(t.due).getTime()));
+      persistTasks();
+      render();
+    } catch {}
   }
   function escapeHtml(value = '') {
     return String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
@@ -304,14 +360,14 @@
       // Deliberately limited catch-up window avoids showing obsolete alerts after a long absence.
       if (age >= 0 && age <= 6 * 60 * 60 * 1000) {
         t.reminderFiredKey = key; // Persist before awaiting to avoid duplicate notifications.
-        try { localStorage.setItem(TASK_STORE, JSON.stringify(tasks)); } catch {}
+        persistTasks()
         await sendTaskNotification(t);
       } else if (age > 6 * 60 * 60 * 1000) {
         // If the reminder window has passed, mark it as expired so it is not reconsidered on every poll.
         t.reminderFiredKey = key;
       }
     }
-    try { localStorage.setItem(TASK_STORE, JSON.stringify(tasks)); } catch {}
+    persistTasks()
   }
   function openSettings() {
     $('profileName').value = profile.name || '';
@@ -426,7 +482,13 @@
   setInterval(checkReminders, 20000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkReminders(); render(); } });
 
-  applyProfile(); applyAppearance(); render(); checkReminders();
+  // Ensure loaded or migrated tasks are persisted under both local task keys.
+  try {
+    const savedTasks = JSON.stringify(tasks);
+    localStorage.setItem(TASK_STORE, savedTasks);
+    localStorage.setItem(TASK_STORE_BACKUP, savedTasks);
+  } catch {}
+  applyProfile(); applyAppearance(); render(); checkReminders(); restoreTasksFromDB();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
   }
