@@ -15,20 +15,7 @@ A polished, responsive, static task manager built with HTML, CSS, and vanilla Ja
 - Lightweight PWA shell caching for returning visits.
 - Privacy-first local storage: task and profile data stay in the current browser profile.
 
-## Run locally
 
-1. Download or clone this folder.
-2. Open `index.html` in a modern browser. For service-worker testing and browser notification permissions, use a local server such as VS Code's **Live Server** extension; `http://localhost` is treated as a secure context by modern browsers.
-
-No package installation or build command is needed.
-
-## Deploy on Vercel
-
-1. Create a GitHub repository, for example `daymark-planner`.
-2. Upload every file in this folder to the repository root (`index.html`, `style.css`, `app.js`, `manifest.json`, `favicon.svg`, `sw.js`, `vercel.json`, and this README).
-3. On Vercel, select **Add New → Project**, import that GitHub repository, and keep the framework preset as **Other** (static site). No build command is needed. Leave the output directory empty or set it to `.` if asked.
-4. Click **Deploy**. Vercel will provide a public HTTPS URL. Anyone with the URL can open their own copy in a browser.
-5. To update the app, commit/push changes to GitHub; Vercel automatically redeploys the connected branch.
 
 ## Important: individual users and their data
 
