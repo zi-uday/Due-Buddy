@@ -41,7 +41,19 @@
     return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
   }
   function saveTasks() {
-    try { localStorage.setItem(TASK_STORE, JSON.stringify(tasks)); render(); }
+    try { localStorage.setItem(TASK_STORE, JSON.stringify(tasks)); render();    // Verify that tasks were saved
+    const saved = JSON.parse(localStorage.getItem(TASK_STORE));
+
+    if (!Array.isArray(saved)) {
+      throw new Error('Tasks were not saved correctly');
+    }
+
+    render();
+  } catch (error) {
+    console.error('Error saving tasks:', error);
+    notify('Could not save tasks. Check browser storage.', 'error');
+  }
+}
     catch { notify('Could not save. Export a backup and free some browser storage.', 'error'); }
   }
   function escapeHtml(value = '') {
