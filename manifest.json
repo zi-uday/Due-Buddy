@@ -1,0 +1,13 @@
+{
+  "name": "Daymark — Personal Planner",
+  "short_name": "Daymark",
+  "description": "A calm, private task manager for daily plans, deadlines, and reminders.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f8f6",
+  "theme_color": "#166b57",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

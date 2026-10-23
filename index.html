@@ -1,30 +1,102 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Due Manager — Focus</title><link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#166b57">
+  <meta name="description" content="A calm, private task manager for your daily plans, deadlines, and reminders.">
+  <title>Daymark — Personal Planner</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="app-shell">
-  <aside class="sidebar">
-    <div class="brand"><div class="brand-mark">D</div><div><strong>Due Manager</strong><small>Plan with clarity</small></div></div>
-    <button class="nav active" data-view="upcoming">▦ <span>Upcoming</span><b id="upcomingCount">0</b></button>
-    <button class="nav" data-view="today">◷ <span>Today</span><b id="todayCount">0</b></button>
-    <button class="nav" data-view="overdue">⚑ <span>Overdue</span><b id="overdueCount">0</b></button>
-    <button class="nav" data-view="archive">✓ <span>Archive</span><b id="archiveCount">0</b></button>
-    <div class="sidebar-bottom"><div class="mini-card"><span class="mini-icon">✦</span><strong>Small steps add up.</strong><p>Keep your deadlines visible and your mind clear.</p></div><button id="exportBtn" class="text-button">↓ Export backup</button><label class="text-button import-label">↑ Import backup<input type="file" id="importFile" accept=".json" hidden></label></div>
+  <aside class="sidebar" aria-label="Main navigation">
+    <a class="brand" href="#" aria-label="Daymark home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M8 16.5 13.2 22 24.5 10"/></svg></span>
+      <span class="brand-copy"><strong>Daymark</strong><small>Make today count</small></span>
+    </a>
+    <div class="nav-caption">WORKSPACE</div>
+    <nav class="nav-list">
+      <button class="nav active" data-view="upcoming"><span class="nav-icon">▦</span><span>All tasks</span><b id="upcomingCount">0</b></button>
+      <button class="nav" data-view="today"><span class="nav-icon">◷</span><span>Today</span><b id="todayCount">0</b></button>
+      <button class="nav" data-view="upcomingOnly"><span class="nav-icon">↗</span><span>Upcoming</span><b id="futureCount">0</b></button>
+      <button class="nav" data-view="important"><span class="nav-icon">☆</span><span>Important</span><b id="importantCount">0</b></button>
+      <button class="nav" data-view="overdue"><span class="nav-icon">!</span><span>Overdue</span><b id="overdueCount">0</b></button>
+      <button class="nav" data-view="completed"><span class="nav-icon">✓</span><span>Completed</span><b id="completedCount">0</b></button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="privacy-note"><span class="privacy-icon">⌑</span><div><strong>Your space, your data</strong><p>Tasks stay in this browser. Export a backup to move them.</p></div></div>
+      <button id="settingsBtn" class="side-action"><span>⚙</span> Settings & profile</button>
+      <button id="exportBtn" class="side-action"><span>↓</span> Export backup</button>
+      <label class="side-action import-label"><span>↑</span> Import backup<input type="file" id="importFile" accept=".json,application/json" hidden></label>
+    </div>
   </aside>
+
   <main class="main">
-    <header class="topbar"><div><p class="eyebrow" id="todayLabel">YOUR SPACE</p><h1 id="viewTitle">Upcoming</h1></div><div class="top-actions"><label class="search">⌕ <input id="searchInput" placeholder="Search tasks..." autocomplete="off"></label><button class="avatar" title="Local profile">U</button></div></header>
-    <section class="welcome" id="welcome"><div><span class="welcome-tag">YOUR DAY, ORGANIZED</span><h2>Make room for what matters.</h2><p>Add a deadline, give it a name, and let Due Manager keep the timeline in order.</p></div><div class="welcome-art"><span>✦</span><i></i><b></b></div></section>
-    <section class="quick-add"><div class="quick-icon">＋</div><form id="quickForm"><input id="quickTitle" placeholder="What do you need to get done?" maxlength="140" required><input id="quickDue" type="datetime-local" required aria-label="Due date and time"><button type="submit" class="primary">Add task <span>↗</span></button></form></section>
-    <div class="section-heading"><div><h3 id="listHeading">Your timeline</h3><p id="listSub">Tasks are automatically sorted by due date.</p></div><button id="printBtn" class="outline">Print / PDF ↗</button></div>
-    <div id="taskList" class="task-list"></div>
-    <div id="emptyState" class="empty-state" hidden><div class="empty-icon">✓</div><h3>All clear for now</h3><p>Add a task above and it will appear here, sorted by its deadline.</p></div>
-    <footer>Saved on this device · No account required</footer>
+    <header class="topbar">
+      <div><p class="eyebrow" id="todayLabel">YOUR PLANNER</p><h1 id="viewTitle">All tasks</h1></div>
+      <div class="top-actions">
+        <label class="search"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Search your tasks" autocomplete="off" aria-label="Search tasks"></label>
+        <button id="notifyBtn" class="icon-tool notification-tool" type="button" title="Enable browser reminders" aria-label="Enable browser reminders"><span id="notifyIcon">♧</span><i id="notifyDot"></i></button>
+        <button id="darkModeBtn" class="icon-tool" type="button" aria-label="Switch to dark mode" title="Toggle dark mode"><span id="modeIcon">☾</span></button>
+        <button id="profileBtn" class="profile-button" type="button" aria-label="Edit your profile" title="Edit your profile"><span id="avatarInitial">U</span></button>
+      </div>
+    </header>
+
+    <section class="welcome" id="welcome">
+      <div class="welcome-copy"><span class="welcome-tag"><span class="pulse-dot"></span> A LITTLE MORE INTENTIONAL</span><h2 id="welcomeTitle">Good day. Let's make it count.</h2><p>Clear your mind, focus on what matters, and let your plan do the remembering.</p><button id="focusAddBtn" class="welcome-cta" type="button">＋ Add a task <span>↗</span></button></div>
+      <div class="welcome-art" aria-hidden="true"><div class="art-ring ring-one"></div><div class="art-ring ring-two"></div><div class="art-sun"></div><div class="art-leaf"></div><div class="art-star">✦</div></div>
+    </section>
+
+    <section class="stats-grid" aria-label="Task overview">
+      <article class="stat-card"><div class="stat-top"><span>Open tasks</span><span class="stat-symbol green-symbol">▦</span></div><strong id="statOpen">0</strong><small>Ready when you are</small></article>
+      <article class="stat-card"><div class="stat-top"><span>Due today</span><span class="stat-symbol blue-symbol">◷</span></div><strong id="statToday">0</strong><small>Keep an eye on these</small></article>
+      <article class="stat-card"><div class="stat-top"><span>Overdue</span><span class="stat-symbol red-symbol">!</span></div><strong id="statOverdue">0</strong><small>One step at a time</small></article>
+      <article class="stat-card"><div class="stat-top"><span>Completed</span><span class="stat-symbol violet-symbol">✓</span></div><strong id="statCompleted">0</strong><small>Progress worth noticing</small></article>
+    </section>
+
+    <section class="quick-panel" id="quickPanel">
+      <div class="quick-panel-heading"><div class="quick-icon">＋</div><div><h2>Capture a task</h2><p>Get it out of your head and onto your list.</p></div></div>
+      <form id="quickForm" class="quick-form">
+        <label class="field title-field"><span>Task name</span><input id="quickTitle" placeholder="e.g. Prepare presentation" maxlength="140" required></label>
+        <label class="field"><span>Due date & time</span><input id="quickDue" type="datetime-local" required></label>
+        <label class="field"><span>Priority</span><select id="quickPriority"><option value="normal">Normal</option><option value="high">High</option><option value="urgent">Urgent</option><option value="low">Low</option></select></label>
+        <button class="primary add-button" type="submit">Add task <span>↗</span></button>
+        <div class="quick-advanced">
+          <label class="field"><span>Category</span><select id="quickCategory"><option>Personal</option><option>Work</option><option>Study</option><option>Health</option><option>Finance</option><option>Errands</option><option>Other</option></select></label>
+          <label class="field"><span>Reminder</span><select id="quickReminder"><option value="none">No reminder</option><option value="due">At due time</option><option value="10m">10 minutes before</option><option value="1h" selected>1 hour before</option><option value="1d">1 day before</option></select></label>
+          <label class="field"><span>Repeat</span><select id="quickRepeat"><option value="none">Does not repeat</option><option value="daily">Every day</option><option value="weekly">Every week</option><option value="monthly">Every month</option></select></label>
+          <label class="field notes-field"><span>Notes <small>(optional)</small></span><input id="quickNotes" maxlength="1000" placeholder="Add helpful details…"></label>
+        </div>
+        <button class="text-toggle" id="advancedToggle" type="button" aria-expanded="true">− Less options</button>
+      </form>
+    </section>
+
+    <section class="list-section">
+      <div class="section-heading"><div><h2 id="listHeading">Your tasks</h2><p id="listSub">Sorted by nearest deadline.</p></div><div class="list-tools"><label class="sort-wrap"><span>Sort</span><select id="sortSelect" aria-label="Sort tasks"><option value="due">Due date</option><option value="priority">Priority</option><option value="created">Recently added</option><option value="title">Task name</option></select></label><button id="printBtn" class="outline-button" type="button">Print <span>↗</span></button></div></div>
+      <div id="taskList" class="task-list"></div>
+      <div id="emptyState" class="empty-state" hidden><div class="empty-illustration"><span>✓</span></div><h3 id="emptyTitle">A clear space to start</h3><p id="emptyMessage">Add your first task above. Small steps make a difference.</p><button id="emptyAddBtn" class="primary" type="button">Create a task</button></div>
+    </section>
+    <footer><span>Made for a calmer day.</span><span>Daymark <i>·</i> Private by default</span></footer>
   </main>
 </div>
-<dialog id="editDialog"><form id="editForm" method="dialog"><div class="dialog-head"><div><p class="eyebrow">TASK DETAILS</p><h2>Edit task</h2></div><button type="button" class="icon-button" id="closeDialog">✕</button></div><input type="hidden" id="editId"><label>Task title<input id="editTitle" required maxlength="140"></label><label>Due date & time<input id="editDue" type="datetime-local" required></label><label>Description<textarea id="editDescription" rows="5" placeholder="Add notes, links, or details..."></textarea></label><div class="due-preview" id="duePreview">Choose a due date to preview the remaining time.</div><div class="dialog-actions"><button type="button" class="outline" id="cancelEdit">Cancel</button><button type="submit" class="primary">Save changes</button></div></form></dialog>
+
+<dialog id="editDialog" class="app-dialog"><form id="editForm" method="dialog"><div class="dialog-head"><div><p class="eyebrow">TASK DETAILS</p><h2>Edit task</h2><p class="dialog-intro">Make any changes you need. Your updates save on this device.</p></div><button type="button" class="close-button" data-close="editDialog" aria-label="Close dialog">×</button></div><input type="hidden" id="editId">
+  <div class="dialog-grid"><label class="field full-field"><span>Task name</span><input id="editTitle" required maxlength="140"></label><label class="field"><span>Due date & time</span><input id="editDue" type="datetime-local" required></label><label class="field"><span>Priority</span><select id="editPriority"><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option><option value="urgent">Urgent</option></select></label><label class="field"><span>Category</span><select id="editCategory"><option>Personal</option><option>Work</option><option>Study</option><option>Health</option><option>Finance</option><option>Errands</option><option>Other</option></select></label><label class="field"><span>Reminder</span><select id="editReminder"><option value="none">No reminder</option><option value="due">At due time</option><option value="10m">10 minutes before</option><option value="1h">1 hour before</option><option value="1d">1 day before</option></select></label><label class="field"><span>Repeat</span><select id="editRepeat"><option value="none">Does not repeat</option><option value="daily">Every day</option><option value="weekly">Every week</option><option value="monthly">Every month</option></select></label><label class="field full-field"><span>Notes</span><textarea id="editDescription" rows="4" maxlength="1000" placeholder="Add notes, links, or details…"></textarea></label></div>
+  <div class="due-preview" id="duePreview">Choose a due date to preview the remaining time.</div><div class="dialog-actions"><button type="button" class="outline-button" data-close="editDialog">Cancel</button><button type="submit" class="primary">Save changes</button></div>
+</form></dialog>
+
+<dialog id="settingsDialog" class="app-dialog settings-dialog"><form id="settingsForm" method="dialog"><div class="dialog-head"><div><p class="eyebrow">YOUR EXPERIENCE</p><h2>Settings & profile</h2><p class="dialog-intro">Make Daymark feel like yours.</p></div><button type="button" class="close-button" data-close="settingsDialog" aria-label="Close dialog">×</button></div>
+  <section class="settings-section"><h3>Your profile</h3><div class="profile-preview"><div id="settingsAvatar" class="profile-avatar-large">U</div><div><strong id="profilePreviewName">Your name</strong><p>Your name and initial personalize this browser only.</p></div></div><div class="dialog-grid"><label class="field"><span>Your name</span><input id="profileName" maxlength="60" placeholder="What should we call you?"></label><label class="field"><span>Avatar letter</span><input id="profileInitial" maxlength="2" placeholder="U" aria-label="Choose your avatar initial"></label></div></section>
+  <section class="settings-section"><h3>Appearance</h3><div class="dialog-grid"><label class="field"><span>Color theme</span><select id="themeSelect"><option value="emerald">Evergreen</option><option value="ocean">Ocean blue</option><option value="violet">Soft violet</option><option value="rose">Rose</option><option value="amber">Warm amber</option></select></label><label class="field"><span>Color mode</span><select id="modeSelect"><option value="light">Light</option><option value="dark">Dark</option><option value="system">Use device setting</option></select></label></div></section>
+  <section class="settings-section reminder-settings"><div><h3>Browser reminders</h3><p id="reminderStatus">Enable notifications to receive reminders while Daymark is open.</p></div><button id="enableReminderBtn" class="outline-button" type="button">Enable reminders</button></section>
+  <section class="settings-section backup-settings"><div><h3>Data & backup</h3><p>Your tasks stay in this browser. Export a backup before changing devices or browsers.</p></div><div class="backup-actions"><button id="exportBtnSettings" class="outline-button" type="button">↓ Export backup</button><label class="outline-button import-picker">↑ Import backup<input type="file" id="importFileSettings" accept=".json,application/json" hidden></label></div></section>
+  <div class="dialog-actions"><button type="button" class="outline-button" data-close="settingsDialog">Cancel</button><button type="submit" class="primary">Save preferences</button></div>
+</form></dialog>
+
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="app.js"></script>
-</body></html>
+<script src="app.js" defer></script>
+</body>
+</html>
